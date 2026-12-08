@@ -1,5 +1,10 @@
 # Send Transaction Flow Analysis
 
+This fork runs the Fhenix sealed-bid escrow in the Go plugin. Build it with `make build` and run the escrow tests with `make test`. The auction guide covers validator configuration, the local demo and testnet settlement. [Fhenix auction guide](../../fhenix/README.md)
+
+The upstream scaffolding notes follow.
+
+
 ## Overview
 
 This document analyzes the complete flow of a send transaction in the Canopy blockchain plugin template. The plugin implements a Unix socket-based communication system between smart contracts and the Canopy FSM (Finite State Machine).

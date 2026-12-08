@@ -29,7 +29,11 @@ type Account struct {
 	// address: the short version of a public key
 	Address []byte `protobuf:"bytes,1,opt,name=address,proto3" json:"address,omitempty"`
 	// amount: the balance of funds the account has
-	Amount uint64 `protobuf:"varint,2,opt,name=amount,proto3" json:"amount,omitempty"`
+	Amount             uint64 `protobuf:"varint,2,opt,name=amount,proto3" json:"amount,omitempty"`
+	VestingAmount      uint64 `protobuf:"varint,3,opt,name=vesting_amount,json=vestingAmount,proto3" json:"vesting_amount,omitempty"`
+	VestingStartHeight uint64 `protobuf:"varint,4,opt,name=vesting_start_height,json=vestingStartHeight,proto3" json:"vesting_start_height,omitempty"`
+	VestingCliffHeight uint64 `protobuf:"varint,5,opt,name=vesting_cliff_height,json=vestingCliffHeight,proto3" json:"vesting_cliff_height,omitempty"`
+	VestingEndHeight   uint64 `protobuf:"varint,6,opt,name=vesting_end_height,json=vestingEndHeight,proto3" json:"vesting_end_height,omitempty"`
 	// nonce: the minimum accepted sequence number for nonce-protected transactions
 	Nonce         uint64 `protobuf:"varint,7,opt,name=nonce,proto3" json:"nonce,omitempty"` // NOTE: CAN EXTEND FUNCTIONALITY BY ADDING ADDITIONAL FIELDS
 	unknownFields protoimpl.UnknownFields
@@ -76,6 +80,34 @@ func (x *Account) GetAddress() []byte {
 func (x *Account) GetAmount() uint64 {
 	if x != nil {
 		return x.Amount
+	}
+	return 0
+}
+
+func (x *Account) GetVestingAmount() uint64 {
+	if x != nil {
+		return x.VestingAmount
+	}
+	return 0
+}
+
+func (x *Account) GetVestingStartHeight() uint64 {
+	if x != nil {
+		return x.VestingStartHeight
+	}
+	return 0
+}
+
+func (x *Account) GetVestingCliffHeight() uint64 {
+	if x != nil {
+		return x.VestingCliffHeight
+	}
+	return 0
+}
+
+func (x *Account) GetVestingEndHeight() uint64 {
+	if x != nil {
+		return x.VestingEndHeight
 	}
 	return 0
 }
@@ -148,10 +180,14 @@ var File_account_proto protoreflect.FileDescriptor
 
 const file_account_proto_rawDesc = "" +
 	"\n" +
-	"\raccount.proto\x12\x05types\"Q\n" +
+	"\raccount.proto\x12\x05types\"\x8a\x02\n" +
 	"\aAccount\x12\x18\n" +
 	"\aaddress\x18\x01 \x01(\fR\aaddress\x12\x16\n" +
-	"\x06amount\x18\x02 \x01(\x04R\x06amount\x12\x14\n" +
+	"\x06amount\x18\x02 \x01(\x04R\x06amount\x12%\n" +
+	"\x0evesting_amount\x18\x03 \x01(\x04R\rvestingAmount\x120\n" +
+	"\x14vesting_start_height\x18\x04 \x01(\x04R\x12vestingStartHeight\x120\n" +
+	"\x14vesting_cliff_height\x18\x05 \x01(\x04R\x12vestingCliffHeight\x12,\n" +
+	"\x12vesting_end_height\x18\x06 \x01(\x04R\x10vestingEndHeight\x12\x14\n" +
 	"\x05nonce\x18\a \x01(\x04R\x05nonce\".\n" +
 	"\x04Pool\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x16\n" +

@@ -1,46 +1,49 @@
 package contract
 
 import (
+	"encoding/hex"
+	"google.golang.org/protobuf/encoding/protojson"
 	"log"
 	"net/http"
 )
 
-/*
-This file is the SKELETON for a plugin's own HTTP server, where a builder exposes custom,
-chain-specific RPC endpoints.
-
-Canopy core only exposes a single, generic, read-only transport over the unix socket:
-`Plugin.QueryState(height, read)`, which returns raw key/value state at a historical height
-(0 = latest committed). The plugin process owns its HTTP server entirely, so builders may register
-as many routes as they want and decode their own keys/protobufs into whatever response shapes they
-like. Canopy never needs to know about chain-specific endpoints.
-
-No routes are registered by default. See TUTORIAL.md ("Custom RPC endpoints") for a full, worked
-example you can follow to add your own handlers backed by QueryState.
-*/
-
-// StartRPCServer() launches the plugin's own HTTP server. By default it registers NO routes;
-// builders add their own with mux.HandleFunc(...), each backed by the detached, read-only
-// QueryState() path to fetch state snapshots from Canopy.
+// The response is committed state. Protobuf JSON encodes bytes as base64 and uint64s as strings.
 func (p *Plugin) StartRPCServer() {
-	// resolve the listen address from config
-	addr := p.config.RPCAddress
-	// if no address is configured, the RPC server is disabled
-	if addr == "" {
-		log.Println("plugin RPC server disabled (no rpcAddress configured)")
+	if p.config.RPCAddress == "" {
 		return
 	}
-	// build a router; register your custom endpoints here, e.g.:
-	//
-	//   mux.HandleFunc("/v1/query/myrecords", func(w http.ResponseWriter, r *http.Request) {
-	//       resp, err := p.QueryState(0 /* latest */, &PluginStateReadRequest{ ... })
-	//       // decode resp into your own protobuf type and write the JSON response
-	//   })
-	//
 	mux := http.NewServeMux()
-	// log the build marker so the running version is obvious in the log
-	log.Printf("plugin RPC server (%s) listening on %s (no custom routes registered)", PluginBuild, addr)
-	if err := http.ListenAndServe(addr, mux); err != nil {
-		log.Printf("plugin RPC server error: %v", err)
+	mux.HandleFunc("GET /auction/{source}", func(w http.ResponseWriter, r *http.Request) {
+		source, err := hex.DecodeString(r.PathValue("source"))
+		if err != nil || !validSource(source) {
+			http.Error(w, "invalid source", 400)
+			return
+		}
+		res, e := p.QueryState(0, &PluginStateReadRequest{Keys: []*PluginKeyRead{{Key: auctionKey(source)}}})
+		if e != nil || res.GetError() != nil || len(res.GetResults()) != 1 || len(res.Results[0].Entries) != 1 {
+			http.Error(w, "state read failed", 503)
+			return
+		}
+		raw := res.Results[0].Entries[0].Value
+		if len(raw) == 0 {
+			http.NotFound(w, r)
+			return
+		}
+		a := new(Auction)
+		if Unmarshal(raw, a) != nil {
+			http.Error(w, "invalid stored auction", 500)
+			return
+		}
+		data, err := (protojson.MarshalOptions{EmitDefaultValues: true}).Marshal(a)
+		if err != nil {
+			http.Error(w, "encoding failed", 500)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write(data)
+	})
+	log.Printf("Auction RPC listening on %s", p.config.RPCAddress)
+	if err := http.ListenAndServe(p.config.RPCAddress, mux); err != nil {
+		log.Print(err)
 	}
 }

@@ -1,0 +1,6 @@
+artifacts/
+cache/
+cofhe-mocks/
+auction-sign
+round.local.json
+*.key

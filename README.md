@@ -8,6 +8,10 @@ _Official golang implementation of the Canopy Network Protocol_
 [![Next.js Version](https://img.shields.io/badge/next%20js-v14.2.3-white.svg)](https://nextjs.org/)
 
 
+## Fhenix sealed-bid demo
+
+This fork adds a two-player sealed-bid contest with encrypted comparison on CoFHE and native CNPY escrow, payout and expiry refunds on Canopy. [Run the demo or deploy a testnet round](./fhenix/README.md).
+
 # Overview
 
 [![License](https://img.shields.io/badge/License-MIT-white.svg)](https://opensource.org/licenses/MIT)

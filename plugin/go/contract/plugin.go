@@ -2,6 +2,7 @@ package contract
 
 import (
 	"encoding/binary"
+	"encoding/hex"
 	"encoding/json"
 	"io"
 	"log"
@@ -10,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"sync"
 	"time"
 
@@ -36,7 +38,7 @@ const socketPath = "plugin.sock"
 
 // PluginBuild is a human-readable build marker logged at startup so operators can confirm, via
 // `tail -f /tmp/plugin/go-plugin.log`, that the running binary includes the expected features.
-const PluginBuild = "go-plugin v1 (base SDK + detached custom RPC query path)"
+const PluginBuild = "fhenix sealed-bid auction v1"
 
 // StartPlugin() creates and starts a plugin, returning the running *Plugin so builders can
 // access detached capabilities (e.g. QueryState) to back their own custom RPC endpoints
@@ -100,7 +102,7 @@ func (p *Plugin) Handshake() *PluginError {
 		return pErr
 	}
 	p.Settings = settings
-	log.Printf("Loaded pluginConfig: faucetAmount=%d", settings.FaucetAmount)
+	log.Printf("Auction relayer: %x", settings.relayer)
 	// handshake complete
 	return nil
 }
@@ -511,10 +513,8 @@ type Config struct {
 // Keeping `pluginConfig` as `any` on the wire lets each plugin define its own schema while still
 // failing fast at startup if the operator supplied something malformed.
 type PluginSettings struct {
-	// FaucetAmount is the fixed amount (in uCNPY) minted per faucet transaction. It is operator
-	// controlled via config.json `pluginConfig.faucetAmount` rather than being supplied per request
-	// over RPC, so the node operator — not the caller — decides how much the faucet dispenses.
-	FaucetAmount uint64 `json:"faucetAmount"`
+	AuctionRelayer string `json:"auctionRelayer"`
+	relayer        []byte
 }
 
 // ParsePluginConfig() decodes the opaque pluginConfig (raw JSON forwarded from the node's config.json)
@@ -522,14 +522,19 @@ type PluginSettings struct {
 // plugin asserts the operator-supplied blob is "in the expected form"; it is called once at startup.
 func ParsePluginConfig(raw []byte) (*PluginSettings, *PluginError) {
 	settings := new(PluginSettings)
-	// a missing pluginConfig is treated as empty settings so the base plugin still starts
+	// All validators must pin the same Canopy relayer public address.
 	if len(raw) == 0 {
-		return settings, nil
+		return nil, ErrInvalidPluginConfig("auctionRelayer is required")
 	}
 	// the blob must be a well-formed JSON object matching PluginSettings
 	if err := json.Unmarshal(raw, settings); err != nil {
 		return nil, ErrInvalidPluginConfig(err.Error())
 	}
+	addr, err := hex.DecodeString(strings.TrimPrefix(settings.AuctionRelayer, "0x"))
+	if err != nil || !validAddress(addr) {
+		return nil, ErrInvalidPluginConfig("auctionRelayer must be a nonzero 20-byte hex address")
+	}
+	settings.relayer = addr
 	return settings, nil
 }
 

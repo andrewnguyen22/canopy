@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f8f4" />
+    <title>Sealed auction · Canopy × Fhenix</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap nav">
+        <div class="brand"><i aria-hidden="true">▰</i> Canopy <span>×</span> Fhenix</div>
+        <a href="#guide">How it works <b aria-hidden="true">↘</b></a>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="intro">
+        <div class="network"><i></i> ARBITRUM SEPOLIA</div>
+        <h1>Sealed-bid auction<span>.</span></h1>
+        <p>
+          Two players lock CNPY on Canopy. Fhenix compares their private bids. Only the winner is
+          revealed.
+        </p>
+      </section>
+      <div class="layout">
+        <div class="left">
+          <section class="card action">
+            <div class="band">
+              <span class="mini"><i class="dot"></i> ROUND CONTROL</span
+              ><span id="phase">Connecting</span>
+            </div>
+            <div class="body">
+              <h2 id="title">Connecting to the auction</h2>
+              <p id="instruction">Reading the public testnet and your local Canopy node.</p>
+              <div id="controls"></div>
+              <p id="message" role="status"></p>
+            </div>
+          </section>
+          <section class="card lab">
+            <div class="body">
+              <span class="mini">BROWSER ENCRYPTION</span>
+              <h2>Try a private bid</h2>
+              <p>
+                Enter a test score to see what Fhenix verifies. This preview uses live CoFHE and costs no
+                gas. It won’t enter you in the round.
+              </p>
+              <form id="preview">
+                <label for="sample">Test score</label>
+                <div class="inputrow">
+                  <input
+                    id="sample"
+                    type="password"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    placeholder="e.g. 19"
+                    required
+                    maxlength="20"
+                  /><button class="light" id="previewButton" disabled>Encrypt preview</button>
+                </div>
+              </form>
+              <div id="proof" role="status"></div>
+            </div>
+          </section>
+        </div>
+        <aside class="card ledger">
+          <div class="band">
+            <span class="mini">ESCROW RECEIPT</span><span class="monogram" aria-hidden="true">C</span>
+          </div>
+          <div class="body">
+            <div class="small">Currently locked</div>
+            <div class="amount"><span id="amount">—</span> <small>CNPY</small></div>
+            <div class="terms"><span>Stake per player</span><strong>1 test CNPY</strong></div>
+            <div class="terms"><span>Winner’s pot</span><strong>2 test CNPY</strong></div>
+            <div class="people" id="people"></div>
+            <div class="blocks">
+              <div class="terms"><span>Canopy block</span><strong id="height">—</strong></div>
+              <div class="terms"><span>Refund height</span><strong id="expiry">—</strong></div>
+            </div>
+            <div id="links"></div>
+          </div>
+        </aside>
+      </div>
+      <section id="guide">
+        <h2>How the round works</h2>
+        <div class="steps">
+          <article>
+            <small>01 / CANOPY</small>
+            <h3>Lock the stake</h3>
+            <p>
+              Alice and Bob each lock 1 test CNPY. The stake is public and fixed. Their bids are separate
+              scores.
+            </p>
+          </article>
+          <article>
+            <small>02 / BROWSER</small>
+            <h3>Seal the bids</h3>
+            <p>
+              Each player enters a whole number. The browser encrypts it. Only a ciphertext handle and
+              proof go into the bid transaction.
+            </p>
+          </article>
+          <article>
+            <small>03 / FHENIX</small>
+            <h3>Compare privately</h3>
+            <p>
+              CoFHE computes whether Bob’s bid beats Alice’s. Only that yes-or-no result can be
+              decrypted. Alice wins a tie.
+            </p>
+          </article>
+          <article>
+            <small>04 / CANOPY</small>
+            <h3>Pay or refund</h3>
+            <p>
+              A trusted demo relayer reports the finalized winner. Canopy pays out the pot or refunds
+              each deposit if settlement expires.
+            </p>
+          </article>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">Local Canopy chain <span>·</span> Public Arbitrum Sepolia testnet</footer>
+  </body>
+</html>

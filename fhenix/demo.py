@@ -28,10 +28,14 @@ def local_ports(count):
             listener.close()
 
 
-def run(directory):
+def canopy_binary():
     binary = shutil.which(os.environ.get("CANOPY_BIN", "canopy"))
     if not binary:
         raise SystemExit("Set CANOPY_BIN to the canopy binary built from this fork.")
+    return binary
+
+
+def check_plugin_socket():
     # Canopy's upstream plugin launcher uses one host-wide socket and pidfile.
     pidfile = Path("/tmp/plugin/go-plugin.pid")
     if pidfile.exists():
@@ -44,6 +48,8 @@ def run(directory):
     if Path("/tmp/plugin/plugin.sock").exists():
         raise SystemExit("The Canopy plugin socket is already in use.")
 
+
+def prepare_canopy(binary, directory):
     node_dir = directory / "node"
     subprocess.run([binary, "--data-dir", str(node_dir), "--nickname", "demo",
                     "--password", secrets.token_hex(16), "auto-complete", "generate"],
@@ -77,6 +83,13 @@ def run(directory):
     genesisfile.write_text(json.dumps(genesis))
     env.update(CANOPY_E2E="1", CANOPY_RPC=url, PLUGIN_RPC="http://127.0.0.1:" + plugin,
                AUCTION_RPC_ADDRESS="127.0.0.1:" + plugin)
+    return node_dir, env, url
+
+
+def run(directory):
+    binary = canopy_binary()
+    check_plugin_socket()
+    node_dir, env, url = prepare_canopy(binary, directory)
     log_path = directory / "canopy.log"
     with log_path.open("w") as log:
         node = subprocess.Popen([binary, "--data-dir", str(node_dir), "start"], cwd=ROOT,

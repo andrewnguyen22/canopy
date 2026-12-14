@@ -2,7 +2,28 @@
 
 Two players lock equal stakes on a Canopy chain running this fork's Go plugin. Each submits one encrypted unsigned 64-bit bid from a designated EVM wallet. CoFHE compares the bids. The higher bidder receives the entire pot. Equal bids go to the first listed player, regardless of submission order. Bids are scores in this demonstration. The stake is the amount at risk and is public.
 
-## Run the local demo
+## Run the browser demo on real CoFHE
+
+Open **http://127.0.0.1:4173** on the machine running the demo. The page reads the local Canopy ledger and Arbitrum Sepolia (chain ID 421614). In **Try a private bid**, enter `19` and select **Encrypt preview**. Your browser downloads the real Fhenix public key and proof parameters, encrypts the score and requests a signed ciphertext handle from the testnet verifier. You can record this part before funding a wallet.
+
+For a complete round, fund the gas address displayed in the interface with 0.003 **Arbitrum Sepolia test ETH**. This is the demo’s starting budget, not a fixed transaction fee. Choose **Deploy auction**, then follow the prompts to lock one test CNPY per player and submit a private score as Alice and Bob. For a recording, try Alice at 19 and Bob at 27. The expected winner is Bob. The escrow receipt tracks committed stakes and links to public deployment and bid transactions. Allow time for EVM finality both after deployment and after winner publication. You can close and reopen the tab while the local services continue running. [Arbitrum Sepolia faucet](https://www.alchemy.com/faucets/arbitrum-sepolia)
+
+### Start the local services
+
+The existing recording setup can reuse its running Canopy node. From `fhenix/`, run `npm ci` and `npm run web`. For a fresh checkout, build the Canopy binary, plugin and signer, then initialize a dedicated local chain from the repository root.
+
+```sh
+make build/canopy
+(cd plugin/go && make build && go build -o ../../fhenix/auction-sign ./cmd/auction-sign)
+(cd fhenix && npm ci)
+CANOPY_BIN="$HOME/go/bin/canopy" python3 fhenix/web/canopy.py
+```
+
+Leave Canopy running. In another terminal, run `cd fhenix && npm run web`. The browser server binds to loopback. The new chain lives in `fhenix/.cache/web-canopy/`; the earlier recording setup uses `fhenix/.cache/recording/`. If both exist, select the intended chain by setting `CANOPY_DEMO_DIR` to its absolute directory for both commands. The testnet wallets and round state persist in `fhenix/.cache/testnet/`. Use a distinct `WEB_DEMO_DIR` for a separate set of testnet wallets and rounds. The wallet address in the UI belongs to the selected local setup.
+
+This is a single-presenter demo. The browser runs the web SDK and sends the local signer only the handle and verifier signature for a bid. The server controls three dedicated EVM test wallets and the local Canopy signing keys. The trusted relayer checks the finalized result. Canopy enforces settlement or refunds at the displayed block height.
+
+## Run the local integration tests
 
 Use Go 1.26+, Node.js 22.12+ or 24, npm, Python 3 and a Canopy binary built from this checkout. From the repository root on macOS or Linux, run these commands.
 

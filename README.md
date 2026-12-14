@@ -10,7 +10,7 @@ _Official golang implementation of the Canopy Network Protocol_
 
 ## Fhenix sealed-bid demo
 
-Run the current browser demo from the [standalone Canopy × Fhenix repository](https://github.com/andrewnguyen22/canopy-fhenix-demo). It pins the [escrow-only branch on this fork](https://github.com/andrewnguyen22/canopy/tree/fhenix-escrow). This branch retains the original integration prototype.
+Run the current browser demo from the [standalone Canopy × Fhenix repository](https://github.com/andrewnguyen22/canopy-fhenix-demo). The demo includes its [escrow plugin and signer](https://github.com/andrewnguyen22/canopy-fhenix-demo/tree/main/canopy-plugin) and builds against official Canopy. This branch retains the original integration prototype.
 
 # Overview
 

@@ -10,6 +10,10 @@ message Account {
   bytes address = 1;
   // amount: the balance of funds the account has
   uint64 amount = 2;
+  uint64 vesting_amount = 3;
+  uint64 vesting_start_height = 4;
+  uint64 vesting_cliff_height = 5;
+  uint64 vesting_end_height = 6;
   // nonce: the minimum accepted sequence number for nonce-protected transactions
   uint64 nonce = 7;
   // NOTE: CAN EXTEND FUNCTIONALITY BY ADDING ADDITIONAL FIELDS

@@ -1,0 +1,30 @@
+syntax = "proto3";
+package types;
+option go_package = "github.com/canopy-network/go-plugin/contract";
+
+// source = EVM chain ID (8 bytes, big endian) followed by the 20-byte contract.
+message MessageOpenAuction {
+  bytes source = 1;
+  bytes first = 2;
+  bytes second = 3;
+  uint64 stake = 4;
+  uint64 expiry = 5;
+}
+message MessageJoinAuction {
+  bytes source = 1;
+  bytes player = 2;
+  uint64 stake = 3;
+}
+message MessageSettleAuction {
+  bytes source = 1;
+  bytes winner = 2;
+  bytes finalized_block = 3;
+}
+message Auction {
+  MessageOpenAuction terms = 1;
+  uint32 deposits = 2; // bit 0 = first player, bit 1 = second player
+  enum Status { OPEN = 0; SETTLED = 1; REFUNDED = 2; }
+  Status status = 3;
+  bytes winner = 4;
+  bytes finalized_block = 5;
+}

@@ -1,3 +1,7 @@
+## Canopy escrow plugin for the Fhenix demo
+
+This branch of the Canopy fork implements the three native escrow transactions and on-chain expiry refunds. The browser demo, build instructions and relayer live in the [standalone demo repository](https://github.com/andrewnguyen22/canopy-fhenix-demo).
+
 <img src="./canopy-logo-white-bg.svg" alt="Canopy Logo" width="500"/>
 
 _Official golang implementation of the Canopy Network Protocol_

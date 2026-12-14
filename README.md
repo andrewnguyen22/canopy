@@ -10,7 +10,7 @@ _Official golang implementation of the Canopy Network Protocol_
 
 ## Fhenix sealed-bid demo
 
-This fork adds a two-player sealed-bid contest with encrypted comparison on CoFHE and native CNPY escrow, payout and expiry refunds on Canopy. [Run the demo or deploy a testnet round](./fhenix/README.md).
+Run the current browser demo from the [standalone Canopy × Fhenix repository](https://github.com/andrewnguyen22/canopy-fhenix-demo). It pins the [escrow-only branch on this fork](https://github.com/andrewnguyen22/canopy/tree/fhenix-escrow). This branch retains the original integration prototype.
 
 # Overview
 

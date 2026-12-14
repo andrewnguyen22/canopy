@@ -1,5 +1,7 @@
 # Sealed bids with native CNPY settlement
 
+The maintained demo has moved. Use the [standalone repository](https://github.com/andrewnguyen22/canopy-fhenix-demo) for the browser interface, receipt verification and current setup instructions. The instructions below describe the original integrated prototype.
+
 Two players lock equal stakes on a Canopy chain running this fork's Go plugin. Each submits one encrypted unsigned 64-bit bid from a designated EVM wallet. CoFHE compares the bids. The higher bidder receives the entire pot. Equal bids go to the first listed player, regardless of submission order. Bids are scores in this demonstration. The stake is the amount at risk and is public.
 
 ## Run the browser demo on real CoFHE
